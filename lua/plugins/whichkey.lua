@@ -14,6 +14,7 @@ return {
 
       -- 分组名（只是"目录"，不绑命令；每个键的说明由各自的 desc 决定）
       wk.add({
+        { "<leader>a", group = "AI 助手" },
         { "<leader>b", group = "Buffer 缓冲区" },
         { "<leader>g", group = "Git 版本控制" },
         { "<leader>h", group = "帮助" },

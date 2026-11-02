@@ -42,6 +42,15 @@ opt.signcolumn = "yes"
 -- gitsigns / 诊断更新更快（默认 4000ms 太慢）
 opt.updatetime = 250
 
+-- omp 等外部进程改文件后自动刷新（配合 autoread）
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
+  callback = function()
+    if vim.bo.buftype == "" then
+      vim.cmd("checktime")
+    end
+  end,
+})
+
 
 -- vim.g.clipboard = {
 --   name = "OSC52",

@@ -38,6 +38,7 @@ return {
       git = {
         enable = true,
         ignore = false,
+        timeout= 2000,
       },
       actions = {
         open_file = {

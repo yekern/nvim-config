@@ -17,6 +17,13 @@ map("n", "<leader>wj", "<cmd>belowright split<cr>", { desc = "向下分屏" })
 map("n", "<leader>wd", "<cmd>close<cr>", { desc = "关闭当前窗口" })
 map("n", "<leader>wo", "<cmd>only<cr>", { desc = "只保留当前窗口" })
 
+-- ── 终端分屏（只在当前编辑窗口下方，不影响右侧 OMP）──
+map("n", "<leader>wt", function()
+  vim.cmd("belowright split")
+  vim.cmd("terminal")
+  vim.cmd("startinsert")
+end, { desc = "新终端分屏" })
+
 -- ── 快捷键速查 ──────────────────────────────────
 map("n", "<leader>?", function()
   require("which-key").show("<leader>")
