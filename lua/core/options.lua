@@ -14,7 +14,10 @@ opt.expandtab = true
 opt.autoindent = true
 opt.autoread = true
 -- 防止包裹
-opt.wrap = false
+opt.wrap = true
+opt.linebreak= true
+opt.breakindent = true
+
 
 -- 光标行
 opt.cursorline = true
