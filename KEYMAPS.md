@@ -90,7 +90,10 @@
 | 键 | 功能 |
 | --- | --- |
 | `空格 m r` | 渲染效果 开/关（把 Markdown 显示成排版后的样子） |
-| `空格 m p` | 用 glow 预览 Markdown |
+| `空格 m v` | 侧边预览 开/关（右边开一个渲染好的预览窗口） |
+| `空格 m p` | 浏览器实时预览当前 Markdown（默认 `127.0.0.1:8765`） |
+| `空格 m s` | 关闭预览服务器 |
+| `空格 m f` | 选择文件预览（Telescope） |
 
 ### `空格 w` — Window 窗口
 
@@ -158,8 +161,8 @@
 | Comment.nvim | 注释 | `空格 c` `gcc` `gc` |
 | nvim-surround | 成对符号增删改 | `ys` `cs` `ds` |
 | nvim-autopairs | 括号自动配对 | 插入模式 |
-| render-markdown | Markdown 原地排版渲染 | `空格 m r` |
-| glow | 预览 Markdown | `空格 m p` |
+| markview | Markdown 客户端内渲染 + 侧边预览（LaTeX、表格、代码块） | `空格 m r` `空格 m v` |
+| live-preview | 浏览器实时预览 Markdown/HTML（KaTeX、mermaid、代码高亮、滚动同步） | `空格 m p` `空格 m s` `空格 m f` |
 | lualine | 底部状态栏（分支、diff 统计） | — |
 | catppuccin | 主题（macchiato，透明背景） | — |
 
@@ -191,6 +194,8 @@
 14. 新增 `updatetime = 250`，让 gitsigns 标记和诊断更新更及时。
 15. **（2026-09-18）`空格 l *` 挂在 `LspAttach` 上是隐患：按了没反应，还会误删行。** 没附加 LSP 的 buffer 里这些键根本不存在，按键会「漏」成原生命令 —— `空格 l d` = 右移 + 右移 + `d`（删除操作符挂起），紧接着再按一次 `d` 就是 `dd`，**整行被删**；`空格 l i` = 直接进插入模式；`空格 l a` 同理。→ 这组键 + `K` 改到 `core/keymaps.lua` **全局定义**：`vim.lsp.get_clients({ bufnr = 0 })` 为空时 `vim.notify` 提示后返回，任何文件里按都有确定结果，不会再变成别的命令。实测：9 个键全局可见、无 LSP 时只提示不动缓冲区、`空格 l h` 在 lua_ls 附加后正常弹浮窗。
 16. `vim.diagnostic.goto_next / goto_prev` 在 0.12 已弃用（每按一次就打一条弃用警告）→ 换成 `vim.diagnostic.jump({ count = ±1, float = true })`。这两个键不依赖 LSP，所以不加 guard。
+17. **（2026-11-02）Markdown 浏览器预览换成 `live-preview.nvim`。** 原来的 `glow.nvim` 只能终端渲染、且上游停滞；新插件纯 Lua、无 Node/Python 依赖，支持 KaTeX/mermaid/代码高亮/滚动同步/输入即刷新，`空格 m p` 启动、`空格 m s` 关闭。服务端固定 `127.0.0.1:8765`，避开常用开发端口。
+18. **（2026-11-02）客户端内渲染从 `render-markdown.nvim` 换成 `markview.nvim`。** 两者都会抢占 extmark/conceal，不能共存。markview 额外提供 `:Markview splitToggle`：`空格 m v` 在右侧开一个渲染好的预览窗口，编辑区保持原始 Markdown；`空格 m r` 仍是当前 buffer 渲染开关。浏览器预览保留用于看 mermaid/图片等 nvim 内渲染不了的内容。
 
 ## 9. 按项目补装的语言服务（2026-09-15 第二批）
 
