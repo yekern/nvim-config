@@ -24,6 +24,7 @@ opt.cursorline = true
 
 -- 启用鼠标
 opt.mouse:append("a")
+opt.mousemodel = "extend"
 
 -- 系统剪切板
 -- opt.clipboard:append("unnamedplus")
