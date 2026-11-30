@@ -147,6 +147,9 @@ return {
       -- })
       -- vim.lsp.enable("vtsls")
       -- vim.lsp.enable("vue_ls")
+
+      -- 关闭最后一个相关 buffer 后，空闲 5 分钟自动停止 LSP，回收内存
+      require("core.lsp_lifecycle")
     end,
   },
 }

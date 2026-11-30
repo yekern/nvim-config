@@ -85,6 +85,8 @@
 | `空格 l k` | 上一个诊断（不需要 LSP） |
 | `空格 l e` | 诊断列表（Telescope） |
 
+> 关闭最后一个使用某个 LSP 的 buffer 后，默认 **5 分钟**没有再次使用就自动停止并释放内存；重新打开对应文件会自动重启。改 `lua/core/lsp_lifecycle.lua` 的 `release_ms`（`0` = 关闭即停止，每次重开都要重新索引）。
+
 ### `空格 m` — Markdown
 
 | 键 | 功能 |
