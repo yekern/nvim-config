@@ -124,8 +124,8 @@
 | `ys{motion}{配对符}` | 加环绕：`ysiw"` 给单词套双引号 | nvim-surround |
 | `cs{旧}{新}` | 换环绕：`cs"'` 双引号换单引号 | nvim-surround |
 | `ds{配对符}` | 删环绕：`ds"` | nvim-surround |
-| `zc` / `zo` / `za` | 折叠 / 展开 / 切换折叠 | Neovim（treesitter） |
-| `zR` / `zM` | 展开全部 / 折叠全部 | Neovim（treesitter） |
+| `zc` / `zo` / `za` | 折叠 / 展开 / 切换折叠（仅能解析出语法树的文件） | Neovim（treesitter） |
+| `zR` / `zM` | 展开全部 / 折叠全部（同上；无 parser 的 buffer 没有折叠结构，`zc/zo/za` 会报 `E490`，`zM/zR` 无反应） | Neovim（treesitter） |
 | `gd` | 原生「跳定义」（`空格 l d` 更好用，会走 LSP） | Neovim 内置 |
 
 ## 5. 典型流程（照着按就行）

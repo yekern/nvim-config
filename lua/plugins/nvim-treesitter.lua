@@ -23,11 +23,17 @@ return {
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
       callback = function()
+        -- foldmethod / foldexpr 是窗口局部选项。同一窗口里从 .lua 切到 .txt 时，
+        -- FileType 会再触发但 start() 失败；不显式重置就会留着上一个 buffer 的
+        -- expr + treesitter foldexpr，z* 对无 parser 的语言求值报错、看起来「有的键坏」。
         if pcall(vim.treesitter.start) then
           vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
           vim.wo.foldmethod = "expr"
-          vim.wo.foldlevel = 99 -- 默认全部展开
+        else
+          vim.wo.foldexpr = "0"
+          vim.wo.foldmethod = "manual"
         end
+        vim.wo.foldlevel = 99 -- 默认全部展开
       end,
     })
   end,
