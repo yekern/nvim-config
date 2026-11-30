@@ -14,6 +14,7 @@ return {
       },
       -- 自动发现/无参选择器只看当前激活 Zellij Tab；跨 Tab 用 :OmpSelectPane all
       pane_scope = "tab",
+      focus_after_send = true,
       send_mode = "append",
       notifications = {
         enabled = true,
