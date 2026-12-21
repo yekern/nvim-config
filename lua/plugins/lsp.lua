@@ -64,7 +64,7 @@ return {
         root_markers = { '.phpantom.toml', '.git', 'composer.json' },
       })
 
-      vim.lsp.enable('phpantom_lsp')
+      -- 默认不自动启动 LSP（省内存）；需要时在对应文件里执行 :lsp enable phpantom_lsp
 
       -- ── PHP：Phpactor（只当"重构引擎"）──────────
       -- 免费白送 rename / 代码动作 / 找实现；读取类能力全部关掉，避免和 intelephense 重复
@@ -110,7 +110,7 @@ return {
           },
         },
       })
-      vim.lsp.enable("lua_ls")
+      -- 默认不自动启动；需要时 :lsp enable lua_ls
 
       -- ── Go：gopls（go.mod / go.work 项目）────────
       vim.lsp.config("gopls", {
@@ -127,7 +127,7 @@ return {
           },
         },
       })
-      vim.lsp.enable("gopls")
+      -- 默认不自动启动；需要时 :lsp enable gopls
 
       -- ── TS / JS / Vue ───────────────────────────
       -- vue_ls 3.x 是 hybrid 模式：Vue 的 TS 部分必须由 vtsls 承担，
@@ -156,6 +156,9 @@ return {
       -- vim.lsp.enable("vtsls")
       -- vim.lsp.enable("vue_ls")
 
+      -- 所有 LSP 默认不自动启动（省内存）；需要时在对应文件里执行
+      -- :lsp enable gopls / phpantom_lsp / lua_ls，:lsp stop 停止。
+      -- 跳转定义不需要 LSP：没启用时 <leader>ld 走 core/tags.lua 的 ctags。
       -- 关闭最后一个相关 buffer 后，空闲 5 分钟自动停止 LSP，回收内存
       require("core.lsp_lifecycle")
     end,

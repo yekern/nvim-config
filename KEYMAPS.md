@@ -72,14 +72,16 @@
 > 这组键**全局定义**（不再挂 `LspAttach`）：当前文件没有语言服务时，按下会提示「当前文件没有 LSP 客户端」并结束，**绝不会漏成 `空格`/`l`/`i` 这种原生命令**。
 > 历史教训：曾经挂在 `LspAttach` 上（buffer 局部），没附加 LSP 的文件里按 `空格 l d` 会变成「右移 + 右移 + 删除操作符」，紧接着再按一次 `d` 就是 `dd` —— 直接删掉当前行；`空格 l i` 则会直接进插入模式。
 
+> **LSP 默认不自动启动**（省内存）。`空格 l d` 在没启用 LSP 时走 ctags，启用后优先走 LSP。需要 hover / 引用 / 重命名 / 诊断时，在对应文件里手动开：`:lsp enable gopls`（Go）、`:lsp enable phpantom_lsp`（PHP）、`:lsp enable lua_ls`（Lua），`:lsp stop` 关闭。
+
 | 键 | 功能 |
 | --- | --- |
-| `空格 l d` | 跳到定义 |
-| `空格 l r` | 查找所有引用（结果进 quickfix） |
-| `空格 l i` | 跳到实现 |
-| `空格 l h` | 悬浮文档（等同 `K`） |
-| `空格 l n` | 重命名符号（全项目一起改） |
-| `空格 l a` | 代码动作 / 快速修复 |
+| `空格 l d` | 跳到定义（有 LSP 用 LSP；否则走 ctags，和 `<C-]>` 一样直接跳到优先级最高的匹配；想看同名候选列表用 `g]`） |
+| `空格 l r` | 查找所有引用（结果进 quickfix；需要 LSP） |
+| `空格 l i` | 跳到实现（需要 LSP） |
+| `空格 l h` | 悬浮文档（等同 `K`；需要 LSP） |
+| `空格 l n` | 重命名符号（全项目一起改；需要 LSP） |
+| `空格 l a` | 代码动作 / 快速修复（需要 LSP） |
 | `空格 l f` | 格式化当前文件（不需要 LSP，按项目工具走） |
 | `空格 l j` | 下一个诊断（错误/警告，不需要 LSP） |
 | `空格 l k` | 上一个诊断（不需要 LSP） |
@@ -128,14 +130,17 @@
 | `ds{配对符}` | 删环绕：`ds"` | nvim-surround |
 | `zc` / `zo` / `za` | 折叠 / 展开 / 切换折叠（仅能解析出语法树的文件） | Neovim（treesitter） |
 | `zR` / `zM` | 展开全部 / 折叠全部（同上；无 parser 的 buffer 没有折叠结构，`zc/zo/za` 会报 `E490`，`zM/zR` 无反应） | Neovim（treesitter） |
-| `gd` | 原生「跳定义」（`空格 l d` 更好用，会走 LSP） | Neovim 内置 |
+| `<C-]>` / `<C-t>` | ctags 跳到光标下符号的定义 / 返回跳转前位置（标签自动刷新） | universal-ctags |
+| `g]` | 列出同名标签候选，输编号跳转 | universal-ctags |
+| `gd` | 原生「跳定义」（`空格 l d` 更好用：有 LSP 走 LSP，否则走 ctags） | Neovim 内置 |
 
 ## 5. 典型流程（照着按就行）
 
 - **找文件**：`空格 f` → 输几个字符 → `回车` 打开（`Esc` 取消）
 - **搜代码**：`空格 /` → 输关键字 → `回车`
-- **跳函数**：光标停在函数名上 → `空格 l d`
-- **看谁调用了它**：`空格 l r`
+- **跳函数**：光标停在函数名上 → `空格 l d`（没开 LSP 时走 ctags，直接跳到第一个匹配；同名候选列表用 `g]`）
+- **看谁调用了它**：先 `:lsp enable gopls`（Go）或 `:lsp enable phpantom_lsp`（PHP），再按 `空格 l r`；不开 LSP 就用 `空格 /` 全局搜文字
+- **需要 LSP 的 hover / 重命名 / 诊断**：`:lsp enable gopls`（或 `phpantom_lsp` / `lua_ls`）；不用了 `:lsp stop` 释放内存
 - **改完看改动**：`空格 g d`（全项目 diff，可读可改）→ 再按一次关闭
 - **格式化当前文件**：`空格 l f`（PHP 用项目的 Pint、Vue/TS 用 Prettier、Go 用 gofmt）
 - **提交**：`空格 g g` → 在 lazygit 里 `空格` 暂存、`c` 提交、`P` 推送、`q` 退出
@@ -151,7 +156,8 @@
 | telescope (+fzf-native) | 模糊查找一切 | `空格 f` `空格 /` `空格 s` `空格 r` `空格 b b` `空格 l e` `空格 h k` `空格 h h` |
 | bufferline | 顶部 Buffer 标签栏 | `Tab` `Shift Tab` `空格 b *` |
 | which-key | 按键提示面板（把记忆外包给它） | `空格` `空格 ?` |
-| nvim-lspconfig + mason | LSP 语言服务：PHP = phpactor + laravel-ls、Go = gopls、TS/JS/Vue = vtsls + vue_ls、Lua = lua_ls | `空格 l *` `K` |
+| nvim-lspconfig + mason | LSP 语言服务（默认**不自动启动**；需要时 `:lsp enable gopls` / `phpantom_lsp` / `lua_ls`） | `空格 l *` `K`（启用后） |
+| universal-ctags | 符号跳转（无常驻进程；标签自动生成/刷新到 Neovim cache） | `空格 l d` `<C-]>` `<C-t>` `g]` |
 | conform.nvim | 格式化：PHP 用项目的 Pint、前端用 Prettier、Go 用 gofmt，没有就回退 LSP | `空格 l f` |
 | blink.cmp | 补全：`Tab` 选择、`回车` 确认、`Esc` 关闭 | 插入模式 |
 | nvim-treesitter | 语法高亮 + 折叠（main 分支重写版） | 自动，折叠用 `z*` |
@@ -198,6 +204,7 @@
 16. `vim.diagnostic.goto_next / goto_prev` 在 0.12 已弃用（每按一次就打一条弃用警告）→ 换成 `vim.diagnostic.jump({ count = ±1, float = true })`。这两个键不依赖 LSP，所以不加 guard。
 17. **（2026-11-02）Markdown 浏览器预览换成 `live-preview.nvim`。** 原来的 `glow.nvim` 只能终端渲染、且上游停滞；新插件纯 Lua、无 Node/Python 依赖，支持 KaTeX/mermaid/代码高亮/滚动同步/输入即刷新，`空格 m p` 启动、`空格 m s` 关闭。服务端固定 `127.0.0.1:8765`，避开常用开发端口。
 18. **（2026-11-02）客户端内渲染从 `render-markdown.nvim` 换成 `markview.nvim`。** 两者都会抢占 extmark/conceal，不能共存。markview 额外提供 `:Markview splitToggle`：`空格 m v` 在右侧开一个渲染好的预览窗口，编辑区保持原始 Markdown；`空格 m r` 仍是当前 buffer 渲染开关。浏览器预览保留用于看 mermaid/图片等 nvim 内渲染不了的内容。
+19. **（2026-12-21）LSP 默认不再自动启动，跳函数改用 universal-ctags。** 原因：LSP 常驻内存太高，代码审查只需要跳定义。标签生成在 `~/.cache/nvim/tags/`，不往项目里写 `tags`；每次查标签前用 `find -newer` 检查源文件是否被外部进程改过，过期就自动重建（实测 fubao-life PHP 约 0.3s、go-full-framework Go 约 0.12s）。`空格 l d` 有 LSP 时走 LSP，否则走 ctags（和 `<C-]>` 一样直接跳到优先级最高的匹配）；`空格 s` 同理，没 LSP 时用 ctags 当前文件标签列表。注意：ctags 按名字匹配，不区分调用对象类型，同名方法（如 `handle`）会直接落到优先级最高的那个，想看全部候选按 `g]`；需要精确跳转/引用/重命名/诊断时执行 `:lsp enable gopls`（或 `phpantom_lsp`、`lua_ls`），`:lsp stop` 停止。系统自带 `/usr/bin/ctags` 是 BSD ctags，配置里显式优先使用 `/opt/homebrew/bin/ctags`（universal-ctags）。
 
 ## 9. 按项目补装的语言服务（2026-09-15 第二批）
 
@@ -252,7 +259,7 @@
 
 ## 11. 其他说明
 
-- TS/Vue 语言服务已启用（第二批），原来的 `ts_ls` 注释配置已被 `vtsls + vue_ls` 取代。
+- TS/Vue 语言服务（`vtsls + vue_ls`）配置保留但默认不自动启动（与 PHP/Go/Lua 一致，需要时 `:lsp enable vtsls` / `:lsp enable vue_ls`）。
 - 格式化不在保存时自动跑（避免 AI 写的大改动被整片重排）；要开自动格式化，在 `lua/plugins/format.lua` 的 `opts` 里加 `format_on_save = { timeout_ms = 1000 }`。
 - 主题固定为 catppuccin macchiato（原 `空格 t h` 循环主题的键随 tokyonight 一起删了）；要换风格改 `lua/plugins/colorscheme.lua` 的 `flavour`（latte / frappe / macchiato / mocha）。
 - 窗口/分屏、Buffer 的键位都在上面表里，`.vimrc` 时代的 `Ctrl w` 前缀键仍然可用（原生），只是推荐用 `Ctrl h/j/k/l`。

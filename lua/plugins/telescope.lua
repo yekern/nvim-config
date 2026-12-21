@@ -9,7 +9,17 @@ return {
     keys = {
       { "<leader>f", "<cmd>Telescope find_files<cr>", desc = "查找文件" },
       { "<leader>/", "<cmd>Telescope live_grep<cr>", desc = "全局搜索内容" },
-      { "<leader>s", "<cmd>Telescope lsp_document_symbols<cr>", desc = "当前文件符号" },
+      {
+        "<leader>s",
+        function()
+          if #vim.lsp.get_clients({ bufnr = 0 }) > 0 then
+            vim.cmd("Telescope lsp_document_symbols")
+          elseif require("core.tags").ensure_current() then
+            vim.cmd("Telescope current_buffer_tags")
+          end
+        end,
+        desc = "当前文件符号（有 LSP 用 LSP，否则 ctags）",
+      },
       { "<leader>r", "<cmd>Telescope oldfiles<cr>", desc = "最近打开的文件" },
       { "<leader>bb", "<cmd>Telescope buffers<cr>", desc = "切换 Buffer" },
       { "<leader>le", "<cmd>Telescope diagnostics<cr>", desc = "诊断列表" },

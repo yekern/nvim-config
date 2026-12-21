@@ -44,8 +44,14 @@ local function lsp_map(lhs, fn, desc)
   end, { silent = true, desc = desc })
 end
 
-lsp_map("<leader>ld", vim.lsp.buf.definition, "跳到定义")
-lsp_map("<leader>lr", vim.lsp.buf.references, "查找引用")
+map("n", "<leader>ld", function()
+  if #vim.lsp.get_clients({ bufnr = 0 }) > 0 then
+    vim.lsp.buf.definition()
+  else
+    require("core.tags").jump_definition()
+  end
+end, { silent = true, desc = "跳到定义（LSP 优先，否则 ctags）" })
+lsp_map("<leader>lr", vim.lsp.buf.references, "查找引用（需 LSP）")
 lsp_map("<leader>li", vim.lsp.buf.implementation, "跳到实现")
 lsp_map("<leader>lh", vim.lsp.buf.hover, "悬浮文档")
 lsp_map("<leader>ln", vim.lsp.buf.rename, "重命名符号")

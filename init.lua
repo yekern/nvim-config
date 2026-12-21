@@ -1,4 +1,5 @@
 require("core.filetypes")
 require("core.options")
+require("core.tags")
 require("core.lazy")
 require("core.keymaps")
